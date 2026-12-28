@@ -1,21 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  orderBy,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -24,16 +9,15 @@ const db = getFirestore(app);
 const coursesRef = collection(db, "courses");
 
 const PROGRAMS = [
-  { title: "مسار مدير المشاريع المحترف", courses: "6 دورات", duration: "40 ساعة", desc: "من التخطيط حتى التسليم وإدارة المخاطر." },
-  { title: "مسار الذكاء الاصطناعي للأعمال", courses: "5 دورات", duration: "28 ساعة", desc: "تطبيقات عملية لرفع إنتاجية الشركات." },
-  { title: "مسار التسويق الرقمي الشامل", courses: "7 دورات", duration: "45 ساعة", desc: "تحسين محركات البحث، الإعلانات، وصناعة المحتوى." }
+  { title: "مسار القيادة التنفيذية", courses: "6 دورات", duration: "40 ساعة", desc: "بناء الفرق واتخاذ القرار." },
+  { title: "مسار الذكاء الاصطناعي", courses: "5 دورات", duration: "28 ساعة", desc: "تطبيقات عملية للأعمال." },
+  { title: "مسار التسويق الرقمي", courses: "7 دورات", duration: "45 ساعة", desc: "النمو والإعلانات والمحتوى." }
 ];
 
 const INSTRUCTORS = [
-  { name: "د. طارق المنصور", role: "خبير إدارة المشاريع والاستراتيجية" },
-  { name: "م. سارة الخطيب", role: "متخصصة الذكاء الاصطناعي وتعلم الآلة" },
-  { name: "أ. كريم عادل", role: "استشاري التسويق الرقمي والنمو" },
-  { name: "د. ليلى حسن", role: "مدربة القيادة وتطوير المهارات" }
+  { name: "د. طارق المنصور", role: "خبير إدارة المشاريع" },
+  { name: "م. سارة الخطيب", role: "متخصصة الذكاء الاصطناعي" },
+  { name: "أ. كريم عادل", role: "استشاري التسويق الرقمي" }
 ];
 
 let courses = [];
@@ -41,157 +25,147 @@ let currentCategory = "الكل";
 let searchQuery = "";
 let isAdminLoggedIn = false;
 
-const q = query(coursesRef, orderBy("createdAt", "desc"));
-onSnapshot(
-  q,
-  (snapshot) => {
-    courses = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderCourses();
-    renderAdminCoursesList();
-  },
-  (err) => {
-    console.error("Firestore error:", err);
-    document.getElementById("coursesGrid").innerHTML =
-      `<p style="color:#ff6b6b;">تعذر تحميل الدورات. تأكد من نشر قواعد Firestore وصحة الإعدادات.</p>`;
-  }
-);
+function navigateTo(pageName) {
+  document.querySelectorAll(".page-view").forEach((el) => el.classList.remove("active"));
+  document.getElementById(`page-${pageName}`)?.classList.add("active");
+  document.querySelectorAll(".nav-links button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.page === pageName);
+  });
+  document.getElementById("navLinks")?.classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-onAuthStateChanged(auth, (user) => {
-  isAdminLoggedIn = !!user;
-  updateAdminModalView();
+document.querySelectorAll("[data-page]").forEach((btn) => {
+  btn.addEventListener("click", () => navigateTo(btn.dataset.page));
 });
 
+document.getElementById("mobileToggle")?.addEventListener("click", () => {
+  document.getElementById("navLinks")?.classList.toggle("open");
+});
+
+document.getElementById("globalSearch")?.addEventListener("input", (e) => {
+  searchQuery = e.target.value.trim();
+  navigateTo("courses");
+  renderCourses();
+});
+
+document.querySelectorAll("#filterTabs .tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    currentCategory = tab.dataset.cat;
+    document.querySelectorAll("#filterTabs .tab").forEach((t) => t.classList.toggle("active", t === tab));
+    renderCourses();
+  });
+});
+
+function openCourseDetails(course) {
+  const lessons = course.lessons?.length
+    ? course.lessons
+    : ["مقدمة وأهداف الدورة", "الأدوات الأساسية والتطبيق", "دراسة حالة عملية", "الخلاصة والتقييم"];
+
+  document.getElementById("courseDetailsBox").innerHTML = `
+    <span class="card-cat">${course.category || "دورة تدريبية"}</span>
+    <h2 style="margin:6px 0 10px;">${course.title}</h2>
+    <p style="color:#C2D0E0; margin-bottom:14px;">${course.description || "دورة تدريبية متكاملة ضمن برامج مؤسسة ويست فيرجينيا."}</p>
+    <div style="display:flex; gap:20px; color:#C99D4E; font-weight:700; margin-bottom:18px;">
+      <span>المدرب: ${course.instructor || "غير محدد"}</span>
+      <span>المدة: ${course.duration || "غير محددة"}</span>
+    </div>
+    <h3>محتوى الدروس</h3>
+    <div class="lessons-list">
+      ${lessons.map((l, i) => `<div class="lesson-item"><span>${i + 1}. ${l}</span><span style="color:#C99D4E;">فيديو</span></div>`).join("")}
+    </div>
+  `;
+  navigateTo("course-details");
+}
+
 function renderCourses() {
-  const grid = document.getElementById("coursesGrid");
   const filtered = courses.filter((c) => {
     const matchCat = currentCategory === "الكل" || c.category === currentCategory;
-    const matchSearch =
-      !searchQuery ||
-      c.title?.includes(searchQuery) ||
-      c.instructor?.includes(searchQuery);
+    const matchSearch = !searchQuery || c.title?.includes(searchQuery) || c.instructor?.includes(searchQuery);
     return matchCat && matchSearch;
   });
 
-  if (!filtered.length) {
-    grid.innerHTML = `<p style="color:#C2D0E0;">لا توجد دورات مطابقة حالياً.</p>`;
-    return;
-  }
-
-  grid.innerHTML = filtered
-    .map(
-      (c) => `
-    <div class="card">
-      <div class="card-thumb">${c.category}</div>
+  const makeCard = (c) => `
+    <div class="card" data-course-id="${c.id}">
+      <div class="card-thumb">${c.category || "دورة"}</div>
       <div class="card-body">
-        <span class="card-cat">${c.category}</span>
+        <span class="card-cat">${c.category || ""}</span>
         <h3 class="card-title">${c.title}</h3>
-        <div class="card-meta">
-          <span>${c.instructor}</span>
-          <span>${c.duration}</span>
-        </div>
+        <div class="card-meta"><span>${c.instructor || ""}</span><span>${c.duration || ""}</span></div>
       </div>
     </div>
-  `
-    )
-    .join("");
-}
+  `;
 
-function renderAdminCoursesList() {
-  const list = document.getElementById("adminCoursesList");
-  if (!list) return;
-  if (!courses.length) {
-    list.innerHTML = `<span style="color:#C2D0E0; font-size:0.85rem;">لا توجد دورات بعد.</span>`;
-    return;
-  }
-  list.innerHTML = courses
-    .map(
-      (c) => `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#00142B; padding:6px 10px; border-radius:8px; font-size:0.85rem;">
-      <span>${c.title}</span>
-      <button data-delete-id="${c.id}" style="background:none; border:none; color:#ff6b6b; cursor:pointer; font-family:inherit;">حذف</button>
-    </div>
-  `
-    )
-    .join("");
+  const grid = document.getElementById("coursesGrid");
+  const homeGrid = document.getElementById("homeCoursesGrid");
+  const html = filtered.length ? filtered.map(makeCard).join("") : `<p style="color:#C2D0E0;">لا توجد دورات مطابقة.</p>`;
+  grid.innerHTML = html;
+  homeGrid.innerHTML = courses.slice(0, 3).map(makeCard).join("") || `<p style="color:#C2D0E0;">أضف أول دورة من لوحة الأدمن.</p>`;
 
-  list.querySelectorAll("[data-delete-id]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      if (confirm("هل أنت متأكد من حذف هذه الدورة؟")) {
-        await deleteDoc(doc(db, "courses", btn.dataset.deleteId));
-      }
+  document.querySelectorAll("[data-course-id]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const found = courses.find((x) => x.id === card.dataset.courseId);
+      if (found) openCourseDetails(found);
     });
   });
 }
 
-function renderPrograms() {
-  document.getElementById("programsGrid").innerHTML = PROGRAMS.map(
-    (p) => `
-    <div class="card">
-      <div class="card-thumb">مسار تدريبي</div>
-      <div class="card-body">
-        <h3 class="card-title">${p.title}</h3>
-        <p style="color:#C2D0E0; font-size:0.9rem; margin-bottom:12px;">${p.desc}</p>
-        <div class="card-meta">
-          <span>${p.courses}</span>
-          <span>${p.duration}</span>
-        </div>
-      </div>
+function renderAdminList() {
+  const list = document.getElementById("adminCoursesList");
+  if (!list) return;
+  list.innerHTML = courses.map((c) => `
+    <div style="display:flex; justify-content:space-between; background:#00142B; padding:6px 10px; border-radius:8px; font-size:0.85rem;">
+      <span>${c.title}</span>
+      <button data-del="${c.id}" style="background:none; border:none; color:#ff6b6b; cursor:pointer; font-family:inherit;">حذف</button>
     </div>
-  `
-  ).join("");
-}
+  `).join("");
 
-function renderInstructors() {
-  document.getElementById("instructorsGrid").innerHTML = INSTRUCTORS.map(
-    (i) => `
-    <div class="card" style="text-align:center;">
-      <div class="card-body">
-        <div style="width:64px;height:64px;border-radius:50%;background:#07274D;border:2px solid #B88A3B;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#C99D4E;font-weight:800;font-size:1.2rem;">
-          ${i.name.charAt(0)}
-        </div>
-        <h3 class="card-title">${i.name}</h3>
-        <p style="color:#C2D0E0; font-size:0.85rem;">${i.role}</p>
-      </div>
-    </div>
-  `
-  ).join("");
-}
-
-window.filterByCategory = (cat) => {
-  currentCategory = cat;
-  document.querySelectorAll("#filterTabs .tab").forEach((btn) => {
-    btn.classList.toggle("active", btn.textContent.trim() === cat);
+  list.querySelectorAll("[data-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (confirm("حذف الدورة؟")) await deleteDoc(doc(db, "courses", btn.dataset.del));
+    });
   });
+}
+
+document.getElementById("programsGrid").innerHTML = PROGRAMS.map((p) => `
+  <div class="card"><div class="card-thumb">مسار</div><div class="card-body"><h3 class="card-title">${p.title}</h3><p style="color:#C2D0E0;font-size:0.9rem;">${p.desc}</p><div class="card-meta"><span>${p.courses}</span><span>${p.duration}</span></div></div></div>
+`).join("");
+
+document.getElementById("instructorsGrid").innerHTML = INSTRUCTORS.map((i) => `
+  <div class="card" style="text-align:center;"><div class="card-body"><h3 class="card-title">${i.name}</h3><p style="color:#C2D0E0;font-size:0.85rem;">${i.role}</p></div></div>
+`).join("");
+
+document.getElementById("businessQuoteBtn")?.addEventListener("click", () => {
+  alert("تم استلام طلب عرض السعر.");
+});
+
+// Firestore listener
+onSnapshot(query(coursesRef, orderBy("createdAt", "desc")), (snap) => {
+  courses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   renderCourses();
-  document.getElementById("courses")?.scrollIntoView({ behavior: "smooth" });
-};
+  renderAdminList();
+}, (err) => {
+  console.error(err);
+  document.getElementById("coursesGrid").innerHTML = `<p style="color:#ff6b6b;">تعذر قراءة Firestore. تأكد من نشر Rules.</p>`;
+});
 
-window.handleSearch = (val) => {
-  searchQuery = val.trim();
-  renderCourses();
-};
-
-window.navigateTo = (id) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  document.getElementById("navLinks")?.classList.remove("open");
-};
-
-window.toggleMenu = () => {
-  document.getElementById("navLinks")?.classList.toggle("open");
-};
-
+// Admin Auth & Modal
 const modal = document.getElementById("adminModal");
-function updateAdminModalView() {
+function syncModal() {
   document.getElementById("adminLoginView").style.display = isAdminLoggedIn ? "none" : "block";
   document.getElementById("adminPanelView").style.display = isAdminLoggedIn ? "block" : "none";
 }
 
-function openAdminModal() {
-  updateAdminModalView();
-  modal.classList.add("open");
-}
+onAuthStateChanged(auth, (user) => {
+  isAdminLoggedIn = !!user;
+  syncModal();
+});
 
-document.getElementById("adminLockBtn")?.addEventListener("click", openAdminModal);
+document.getElementById("adminLockBtn")?.addEventListener("click", () => {
+  syncModal();
+  modal.classList.add("open");
+});
+
 document.getElementById("adminCloseBtn")?.addEventListener("click", () => {
   modal.classList.remove("open");
   document.getElementById("loginError").textContent = "";
@@ -199,23 +173,13 @@ document.getElementById("adminCloseBtn")?.addEventListener("click", () => {
 
 document.getElementById("adminLoginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = document.getElementById("adminUser").value.trim();
-  const password = document.getElementById("adminPass").value;
   const errorEl = document.getElementById("loginError");
-  const btn = document.getElementById("loginSubmitBtn");
-
   errorEl.textContent = "";
-  btn.disabled = true;
-  btn.textContent = "جاري التحقق...";
-
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(auth, document.getElementById("adminUser").value.trim(), document.getElementById("adminPass").value);
     e.target.reset();
   } catch (err) {
-    errorEl.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "تسجيل الدخول";
+    errorEl.textContent = `فشل الدخول: ${err.code || "تحقق من البيانات"}`;
   }
 });
 
@@ -226,27 +190,18 @@ document.getElementById("adminLogoutBtn")?.addEventListener("click", async () =>
 
 document.getElementById("addCourseForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const btn = document.getElementById("addCourseBtn");
-  btn.disabled = true;
-  btn.textContent = "جاري الحفظ...";
-
   try {
     await addDoc(coursesRef, {
       title: document.getElementById("newCourseTitle").value.trim(),
       category: document.getElementById("newCourseCat").value,
       instructor: document.getElementById("newCourseInstructor").value.trim(),
       duration: document.getElementById("newCourseDuration").value.trim(),
+      description: document.getElementById("newCourseDesc").value.trim(),
       createdAt: serverTimestamp()
     });
     e.target.reset();
-    alert("تمت إضافة الدورة وحفظها في قاعدة البيانات!");
+    alert("تمت إضافة الدورة.");
   } catch (err) {
-    alert("حدث خطأ أثناء الحفظ. تأكد من صلاحيات الحساب.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "إضافة الدورة للموقع";
+    alert(`تعذر الحفظ: ${err.code || err.message}`);
   }
 });
-
-renderPrograms();
-renderInstructors();
