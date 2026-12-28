@@ -11,202 +11,183 @@
 </head>
 <body>
 
-  <!-- الهيدر الرئيسي -->
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="#home" class="logo" onclick="navigateTo('home')">
-        <img src="assets/logo.svg" alt="West Virginia Foundation" />
-      </a>
+      <div class="logo" data-page="home">
+        <img src="assets/logo.svg" alt="West Virginia Foundation" onerror="this.style.display='none'" />
+      </div>
 
       <nav class="nav-links" id="navLinks">
-        <a href="#home" onclick="navigateTo('home')" class="active">الرئيسية</a>
-        <a href="#courses" onclick="navigateTo('courses')">الدورات</a>
-        <a href="#programs" onclick="navigateTo('programs')">المسارات التعليمية</a>
-        <a href="#instructors" onclick="navigateTo('instructors')">المدربون</a>
-        <a href="#business" onclick="navigateTo('business')">للأعمال</a>
+        <button data-page="home" class="active">الرئيسية</button>
+        <button data-page="courses">الدورات</button>
+        <button data-page="programs">المسارات</button>
+        <button data-page="instructors">المدربون</button>
+        <button data-page="business">للأعمال</button>
       </nav>
 
       <div class="nav-actions">
         <div class="search-box">
-          <input type="text" id="globalSearch" placeholder="ابحث عن دورة أو مدرب..." oninput="handleSearch(this.value)" />
+          <input type="text" id="globalSearch" placeholder="ابحث عن دورة..." />
         </div>
-        <button class="btn-gold" onclick="navigateTo('courses')">تصفح الدورات</button>
-        <button class="mobile-toggle" onclick="toggleMenu()">☰</button>
+        <button class="btn-gold" data-page="courses">تصفح الدورات</button>
+        <button class="mobile-toggle" id="mobileToggle">☰</button>
       </div>
     </div>
   </header>
 
-  <!-- المحتوى الرئيسي -->
-  <main id="app-content">
-
-    <!-- البانر الرئيسي -->
-    <section id="home" class="hero">
-      <div class="container hero-grid">
-        <div class="hero-text">
-          <span class="badge">منصة التعليم والتطوير الأولى</span>
-          <h1>طوّر مهاراتك مع <span>مؤسسة ويست فيرجينيا</span></h1>
-          <p>تعلم من نخبة الخبراء والمتخصصين عبر دورات تدريبية عملية ومسارات تعليمية متكاملة مصممة لسوق العمل الحديث.</p>
-          <div class="hero-btns">
-            <button class="btn-gold btn-lg" onclick="navigateTo('courses')">ابدأ التعلم الآن</button>
-            <button class="btn-outline btn-lg" onclick="navigateTo('programs')">استكشف المسارات</button>
-          </div>
-          <div class="hero-stats">
-            <div><strong>+500</strong><span>دورة تدريبية</span></div>
-            <div><strong>+120</strong><span>خبير ومدرب</span></div>
-            <div><strong>+50K</strong><span>متعلم نشط</span></div>
-          </div>
-        </div>
-        <div class="hero-visual">
-          <div class="hero-card-mock">
-            <div class="mock-tag">الأكثر طلباً</div>
-            <h3>دبلومة القيادة وإدارة الأعمال الحديثة</h3>
-            <p>12 دورة متكاملة • 45 ساعة تدريبية • شهادة معتمدة</p>
-            <button class="btn-gold" onclick="navigateTo('programs')">عرض التفاصيل</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- التصنيفات -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2>المسارات والباقات المختارة</h2>
-          <p>اختر المجال الذي يناسب أهدافك المهنية وابدأ رحلتك التعليمية</p>
-        </div>
-        <div class="categories-grid">
-          <div class="cat-card" onclick="filterByCategory('الأعمال والقيادة')">الأعمال والقيادة</div>
-          <div class="cat-card" onclick="filterByCategory('الذكاء الاصطناعي')">الذكاء الاصطناعي</div>
-          <div class="cat-card" onclick="filterByCategory('التسويق الرقمي')">التسويق الرقمي</div>
-          <div class="cat-card" onclick="filterByCategory('تطوير الذات')">تطوير الذات</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- الدورات التدريبية -->
-    <section id="courses" class="section bg-alt">
-      <div class="container">
-        <div class="section-header flex-header">
+  <main>
+    <!-- صفحة الرئيسية -->
+    <section id="page-home" class="page-view active">
+      <div class="hero">
+        <div class="container hero-grid">
           <div>
-            <h2>أحدث الدورات التدريبية</h2>
-            <p>تصفح جميع الدورات المتاحة وفلتر حسب التصنيف</p>
+            <span class="badge">منصة التعليم والتطوير</span>
+            <h1>طوّر مهاراتك مع <span>مؤسسة ويست فيرجينيا</span></h1>
+            <p>مسارات تدريبية ودورات متخصصة بواجهة كحلية وذهبية مستوحاة من هوية المؤسسة.</p>
+            <div class="hero-btns">
+              <button class="btn-gold btn-lg" data-page="courses">استكشف الدورات</button>
+              <button class="btn-outline btn-lg" data-page="programs">المسارات التعليمية</button>
+            </div>
+            <div class="hero-stats">
+              <div><strong>+500</strong><span>دورة</span></div>
+              <div><strong>+120</strong><span>خبير</span></div>
+              <div><strong>+50K</strong><span>متعلم</span></div>
+            </div>
+          </div>
+          <div class="hero-card-mock">
+            <div class="badge">الأكثر طلباً</div>
+            <h3>دبلومة القيادة وإدارة الأعمال</h3>
+            <p style="color:#C2D0E0; margin:10px 0 18px;">اضغط للانتقال إلى الدورات وفتح تفاصيلها.</p>
+            <button class="btn-gold" data-page="courses">عرض الدورات</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section container">
+        <div class="section-header">
+          <h2>أحدث الدورات</h2>
+          <button class="btn-outline" data-page="courses">كل الدورات</button>
+        </div>
+        <div class="grid-3" id="homeCoursesGrid"></div>
+      </div>
+    </section>
+
+    <!-- صفحة الدورات -->
+    <section id="page-courses" class="page-view">
+      <div class="section container">
+        <div class="section-header">
+          <div>
+            <h2>جميع الدورات</h2>
+            <p>اضغط على أي دورة لفتح صفحة تفاصيلها</p>
           </div>
           <div class="filter-tabs" id="filterTabs">
-            <button class="tab active" onclick="filterByCategory('الكل')">الكل</button>
-            <button class="tab" onclick="filterByCategory('الأعمال والقيادة')">الأعمال والقيادة</button>
-            <button class="tab" onclick="filterByCategory('الذكاء الاصطناعي')">الذكاء الاصطناعي</button>
-            <button class="tab" onclick="filterByCategory('التسويق الرقمي')">التسويق الرقمي</button>
-            <button class="tab" onclick="filterByCategory('تطوير الذات')">تطوير الذات</button>
+            <button class="tab active" data-cat="الكل">الكل</button>
+            <button class="tab" data-cat="الأعمال والقيادة">الأعمال والقيادة</button>
+            <button class="tab" data-cat="الذكاء الاصطناعي">الذكاء الاصطناعي</button>
+            <button class="tab" data-cat="التسويق الرقمي">التسويق الرقمي</button>
+            <button class="tab" data-cat="تطوير الذات">تطوير الذات</button>
           </div>
         </div>
-        <div class="courses-grid" id="coursesGrid"></div>
+        <div class="grid-3" id="coursesGrid"></div>
       </div>
     </section>
 
-    <!-- المسارات التعليمية -->
-    <section id="programs" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2>المسارات التعليمية المتكاملة</h2>
-          <p>خطط دراسية متسلسلة تنقلك من الأساسيات إلى الاحتراف</p>
-        </div>
-        <div class="programs-grid" id="programsGrid"></div>
+    <!-- صفحة تفاصيل الكورس -->
+    <section id="page-course-details" class="page-view">
+      <div class="section container">
+        <button class="btn-outline" data-page="courses" style="margin-bottom:18px;">← رجوع إلى الدورات</button>
+        <div class="details-box" id="courseDetailsBox"></div>
       </div>
     </section>
 
-    <!-- المدربون -->
-    <section id="instructors" class="section bg-alt">
-      <div class="container">
-        <div class="section-header">
-          <h2>نخبة المدربين والخبراء</h2>
-          <p>تعلم مباشرة من قادة الصناعة والمتخصصين</p>
-        </div>
-        <div class="instructors-grid" id="instructorsGrid"></div>
+    <!-- صفحة المسارات -->
+    <section id="page-programs" class="page-view">
+      <div class="section container">
+        <div class="section-header"><h2>المسارات التعليمية</h2></div>
+        <div class="grid-3" id="programsGrid"></div>
       </div>
     </section>
 
-    <!-- قسم الأعمال -->
-    <section id="business" class="section business-banner">
-      <div class="container business-inner">
-        <div>
+    <!-- صفحة المدربون -->
+    <section id="page-instructors" class="page-view">
+      <div class="section container">
+        <div class="section-header"><h2>المدربون والخبراء</h2></div>
+        <div class="grid-3" id="instructorsGrid"></div>
+      </div>
+    </section>
+
+    <!-- صفحة للأعمال -->
+    <section id="page-business" class="page-view">
+      <div class="section container">
+        <div class="details-box">
           <h2>ويست فيرجينيا للأعمال</h2>
-          <p>حلول تدريبية مخصصة للشركات والمؤسسات لتطوير كفاءة فرق العمل وزيادة الإنتاجية.</p>
+          <p style="color:#C2D0E0; margin:12px 0 20px;">برامج تدريبية مخصصة للفرق والشركات مع تقارير متابعة.</p>
+          <button class="btn-gold btn-lg" id="businessQuoteBtn">طلب عرض سعر</button>
         </div>
-        <button class="btn-gold btn-lg" onclick="alert('شكراً لاهتمامك! سيتواصل معك فريق المبيعات قريباً.')">اطلب عرض سعر</button>
       </div>
     </section>
-
   </main>
 
-  <!-- الفوتر + أيقونة القفل للأدمن -->
   <footer class="footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
-        <img src="assets/logo.svg" alt="West Virginia Foundation" class="footer-logo" />
-        <p>مؤسسة تعليمية رائدة تهدف إلى تمكين الأفراد والمؤسسات عبر محتوى تدريبي احترافي عالي الجودة.</p>
+      <div>
+        <img src="assets/logo.svg" alt="West Virginia Foundation" class="footer-logo" onerror="this.style.display='none'" />
+        <p style="color:#C2D0E0; font-size:0.9rem;">منصة تدريبية متكاملة بهوية مؤسسة ويست فيرجينيا.</p>
       </div>
       <div>
-        <h4>روابط سريعة</h4>
+        <h4>الصفحات</h4>
         <ul>
-          <li><a href="#home">الرئيسية</a></li>
-          <li><a href="#courses">الدورات</a></li>
-          <li><a href="#programs">المسارات التعليمية</a></li>
-          <li><a href="#instructors">المدربون</a></li>
+          <li>الرئيسية • الدورات • المسارات</li>
+          <li>المدربون • للأعمال</li>
         </ul>
       </div>
       <div>
-        <h4>تواصل معنا</h4>
-        <ul>
-          <li>info@wvfoundation.org</li>
-          <li>الولايات المتحدة / الشرق الأوسط</li>
-        </ul>
+        <h4>تواصل</h4>
+        <ul><li>info@wvfoundation.org</li></ul>
       </div>
     </div>
-
     <div class="container footer-bottom">
-      <p>© 2026 West Virginia Foundation. جميع الحقوق محفوظة.</p>
+      <p>© 2026 West Virginia Foundation</p>
       <button class="admin-lock-btn" id="adminLockBtn" title="دخول الإدارة" aria-label="دخول الإدارة">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
       </button>
     </div>
   </footer>
 
-  <!-- نافذة تسجيل دخول الأدمن ولوحة التحكم -->
+  <!-- نافذة الأدمن -->
   <div class="modal-overlay" id="adminModal">
     <div class="modal-box">
-      <button class="modal-close" id="adminCloseBtn" aria-label="إغلاق">×</button>
+      <button class="modal-close" id="adminCloseBtn">×</button>
 
       <div id="adminLoginView">
-        <h3>دخول الإدارة (Admin)</h3>
-        <p class="modal-sub">هذه البوابة محمية عبر Firebase ومخصصة لمشرفي المنصة فقط.</p>
+        <h3>دخول الإدارة</h3>
+        <p class="modal-sub">تسجيل الدخول عبر Firebase Authentication.</p>
         <form id="adminLoginForm">
           <div class="form-group">
             <label>البريد الإلكتروني</label>
-            <input type="email" id="adminUser" required placeholder="admin@wvfoundation.org" />
+            <input type="email" id="adminUser" required />
           </div>
           <div class="form-group">
             <label>كلمة المرور</label>
-            <input type="password" id="adminPass" required placeholder="••••••••" />
+            <input type="password" id="adminPass" required />
           </div>
           <p id="loginError" class="error-msg"></p>
-          <button type="submit" class="btn-gold btn-block" id="loginSubmitBtn">تسجيل الدخول</button>
+          <button type="submit" class="btn-gold btn-block" id="loginSubmitBtn">دخول</button>
         </form>
       </div>
 
-      <div id="adminPanelView" style="display: none;">
+      <div id="adminPanelView" style="display:none;">
         <div class="panel-header">
-          <h3>لوحة تحكم الإدارة</h3>
-          <button class="btn-outline btn-sm" id="adminLogoutBtn">تسجيل الخروج</button>
+          <h3>لوحة الأدمن</h3>
+          <button class="btn-outline btn-sm" id="adminLogoutBtn">خروج</button>
         </div>
-        <p class="modal-sub">أي إضافة أو حذف هنا يُحفظ في Firestore ويظهر لجميع الزوار فوراً.</p>
-
         <form id="addCourseForm">
           <div class="form-group">
             <label>عنوان الدورة</label>
-            <input type="text" id="newCourseTitle" required placeholder="مثال: أساسيات تحليل البيانات" />
+            <input type="text" id="newCourseTitle" required />
           </div>
           <div class="form-group">
             <label>التصنيف</label>
@@ -218,20 +199,20 @@
             </select>
           </div>
           <div class="form-group">
-            <label>اسم المدرب</label>
-            <input type="text" id="newCourseInstructor" required placeholder="د. أحمد علي" />
+            <label>المدرب</label>
+            <input type="text" id="newCourseInstructor" required />
           </div>
           <div class="form-group">
             <label>المدة</label>
-            <input type="text" id="newCourseDuration" required placeholder="6 ساعات" />
+            <input type="text" id="newCourseDuration" required />
           </div>
-          <button type="submit" class="btn-gold btn-block" id="addCourseBtn">إضافة الدورة للموقع</button>
+          <div class="form-group">
+            <label>وصف مختصر</label>
+            <textarea id="newCourseDesc" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn-gold btn-block" id="addCourseBtn">إضافة الدورة</button>
         </form>
-
-        <div style="margin-top: 18px; border-top: 1px solid rgba(184,138,59,0.25); padding-top: 12px;">
-          <h4 style="font-size: 0.9rem; color: #C99D4E; margin-bottom: 8px;">إدارة الدورات الحالية</h4>
-          <div id="adminCoursesList" style="max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
-        </div>
+        <div id="adminCoursesList" style="margin-top:14px; max-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
       </div>
     </div>
   </div>
